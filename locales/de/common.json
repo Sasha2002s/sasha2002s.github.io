@@ -414,6 +414,21 @@
     "lectureAlt": "Die Nachtvorlesung auf dem Mac mit Einstellungen für Stimme, Tempo und Pausen.",
     "fullSize": "Screenshot in voller Größe öffnen"
   },
+  "motionbridgeSupport": {
+    "title": "MotionBridge unterstützen",
+    "intro": "Freiwillige Beiträge helfen bei den Gebühren für die Entwicklerkonten von Apple und Google und bei der Weiterentwicklung. Alle Funktionen stehen unabhängig von einem Beitrag zu denselben Bedingungen zur Verfügung.",
+    "amount": "Betrag",
+    "custom": "Eigener Betrag",
+    "details": "Überweisungsdaten",
+    "name": "Empfänger",
+    "reference": "Verwendungszweck",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Bitte den Wert markieren und manuell kopieren.",
+    "scan": "Mit der Banking-App scannen",
+    "instant": "Scanne den GiroCode oder kopiere die Daten in deine Banking-App. Für SEPA Instant wähle dort „Echtzeitüberweisung“, sofern deine Bank dies anbietet. Prüfe Empfänger und Betrag vor der Freigabe.",
+    "invalid": "Gib einen Betrag von 0,01 € bis 999.999.999,99 € mit höchstens zwei Nachkommastellen ein."
+  },
   "motionbridge": {
     "navFeatures": "Funktionen",
     "navSetup": "So funktioniert’s",
