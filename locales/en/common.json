@@ -414,6 +414,21 @@
     "lectureAlt": "The Mac Nachtvorlesung screen with voice, speed and pause settings.",
     "fullSize": "Open full-size screenshot"
   },
+  "motionbridgeSupport": {
+    "title": "Support MotionBridge",
+    "intro": "Voluntary contributions help cover Apple and Google developer account fees and future development. All features are available on the same terms whether you contribute or not.",
+    "amount": "Amount",
+    "custom": "Custom amount",
+    "details": "Transfer details",
+    "name": "Recipient",
+    "reference": "Payment reference",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Select the value and copy it manually.",
+    "scan": "Scan with your banking app",
+    "instant": "Scan the GiroCode or copy the details into your banking app. For SEPA Instant, select instant transfer (Echtzeitüberweisung) if your bank offers it. Review the recipient and amount before confirming.",
+    "invalid": "Enter €0.01 to €999,999,999.99 with up to two decimal places."
+  },
   "motionbridge": {
     "navFeatures": "Features",
     "navSetup": "How it works",

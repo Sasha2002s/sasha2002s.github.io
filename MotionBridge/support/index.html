@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="motionbridgeSupport.title">Support MotionBridge</title>
+  <link rel="icon" href="../assets/icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="support.css">
+  <script defer src="https://unpkg.com/i18next@23.12.2/i18next.min.js" integrity="sha384-1JMqJKgBP4Wt7h8dV2UiYRuYinnzTiIX7p1E5PTxH/wQwNpKx1z/E++SLMAZebjK" crossorigin="anonymous"></script>
+  <script defer src="https://unpkg.com/i18next-http-backend@2.6.2/i18nextHttpBackend.min.js" integrity="sha384-WlaJRQMbzrA3QRfGKaedoEsPN/23lW+GV1gIyeUHkbO8EZ+R8/z7Esg7z3XAxdxH" crossorigin="anonymous"></script>
+  <script defer src="https://unpkg.com/i18next-browser-languagedetector@8.0.0/i18nextBrowserLanguageDetector.min.js" integrity="sha384-vKIMNBs2KYF9KsLCdRbU4lrktawceSGm+umgwBkhfNeeYYPYHfWOektfXWHS56CW" crossorigin="anonymous"></script>
+  <script defer src="../../i18n.js?v=20261204-support"></script>
+  <script defer src="vendor/qrcode-1.4.4.js"></script>
+  <script defer src="support.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../"><img src="../assets/icon.png" width="40" height="40" alt="">MotionBridge</a>
+  <div class="langs"><button data-set-lang="en">EN</button><button data-set-lang="de">DE</button><button data-set-lang="uk">UK</button><button data-set-lang="ru">RU</button></div>
+</header>
+<main class="wrap support">
+  <h1 data-i18n="motionbridgeSupport.title">Support MotionBridge</h1>
+  <p class="lead" data-i18n="motionbridgeSupport.intro">Voluntary contributions help cover Apple and Google developer account fees and future development. All features are available on the same terms whether you contribute or not.</p>
+  <div class="panels">
+    <section>
+      <fieldset><legend data-i18n="motionbridgeSupport.amount">Amount</legend>
+        <div class="choices">
+          <label><input type="radio" name="amount" value="1"><span>€1</span></label>
+          <label><input type="radio" name="amount" value="3"><span>€3</span></label>
+          <label><input type="radio" name="amount" value="5" checked><span>€5</span></label>
+          <label><input type="radio" name="amount" value="10"><span>€10</span></label>
+          <label><input type="radio" name="amount" value="20"><span>€20</span></label>
+          <label><input type="radio" name="amount" value="custom"><span data-i18n="motionbridgeSupport.custom">Custom amount</span></label>
+        </div>
+        <label id="custom-row" hidden><span data-i18n="motionbridgeSupport.custom">Custom amount</span> (€)
+          <input id="custom" type="text" inputmode="decimal" autocomplete="off" aria-describedby="invalid">
+        </label>
+        <p id="invalid" hidden data-i18n="motionbridgeSupport.invalid">Enter €0.01 to €999,999,999.99 with up to two decimal places.</p>
+      </fieldset>
+      <h2 data-i18n="motionbridgeSupport.details">Transfer details</h2>
+      <dl>
+        <div><dt id="name-label" data-i18n="motionbridgeSupport.name">Recipient</dt><dd><span id="name">Oleksandr Stiepanov</span><button hidden id="copy-name" data-copy="name" data-i18n="motionbridgeSupport.copy" aria-labelledby="copy-name name-label">Copy</button></dd></div>
+        <div><dt id="iban-label">IBAN</dt><dd><span id="iban">DE02500240242714296730</span><button hidden id="copy-iban" data-copy="iban" data-i18n="motionbridgeSupport.copy" aria-labelledby="copy-iban iban-label">Copy</button></dd></div>
+        <div><dt id="amount-label" data-i18n="motionbridgeSupport.amount">Amount</dt><dd><span id="amount">5.00 EUR</span><button hidden id="copy-amount" data-copy="amount" data-i18n="motionbridgeSupport.copy" aria-labelledby="copy-amount amount-label">Copy</button></dd></div>
+        <div><dt id="reference-label" data-i18n="motionbridgeSupport.reference">Payment reference</dt><dd><span id="reference">MotionBridge Support</span><button hidden id="copy-reference" data-copy="reference" data-i18n="motionbridgeSupport.copy" aria-labelledby="copy-reference reference-label">Copy</button></dd></div>
+      </dl>
+      <p role="status" id="feedback"></p>
+    </section>
+    <section>
+      <h2 data-i18n="motionbridgeSupport.scan">Scan with your banking app</h2>
+      <canvas hidden aria-label="SEPA GiroCode" role="img"></canvas>
+      <p data-i18n="motionbridgeSupport.instant">Scan the GiroCode or copy the details into your banking app. For SEPA Instant, select instant transfer (Echtzeitüberweisung) if your bank offers it. Review the recipient and amount before confirming.</p>
+    </section>
+  </div>
+</main>
+</body></html>
