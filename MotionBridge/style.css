@@ -14,3 +14,10 @@
 .ios-install div{display:flex;flex-wrap:wrap;gap:6px 20px}
 .ios-install a{color:#ff9ca2;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){#altstore .button{width:100%;text-align:center}}
+
+.hero > * { min-width: 0 }
+.promo { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #070d18; box-shadow: 0 20px 60px #0003 }
+.promo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9 }
+.promo:focus-within { outline: 3px solid var(--red); outline-offset: 4px }
+.release-version { display: inline-block; margin-inline-start: .55em; padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px; font-size: 13px; letter-spacing: .03em; text-transform: none; font-variant-numeric: tabular-nums }
+.release-version:hover, .release-version:focus-visible { text-decoration: underline }
