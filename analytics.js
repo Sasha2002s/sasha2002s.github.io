@@ -1,6 +1,12 @@
 (() => {
   'use strict';
-  if (location.origin !== 'https://sasha2002s.github.io' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (location.origin !== 'https://sasha2002s.github.io' || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver === true) return;
+  // Explicit test-only flag, persisted only for the current browser tab/session.
+  try {
+    const params = new URL(location.href).searchParams;
+    if (params.get('analytics') === 'off') { try { sessionStorage.setItem('sasha.analytics.test','1'); } catch {} return; }
+    if (sessionStorage.getItem('sasha.analytics.test') === '1') return;
+  } catch {}
   const endpoint = document.currentScript?.dataset.endpoint;
   if (!endpoint || !endpoint.startsWith('https://')) return;
   let consent = '';

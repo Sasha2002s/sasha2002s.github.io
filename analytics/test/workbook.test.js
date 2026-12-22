@@ -10,5 +10,5 @@ test('Excel workbook contains seven sheets and uses unavailable rather than fals
  const blob=PortfolioWorkbook.build(data),bytes=new Uint8Array(await blob.arrayBuffer());
  assert.equal(new DataView(bytes.buffer).getUint32(0,true),0x04034b50);
  const uncompressed=new TextDecoder().decode(bytes);
- assert.match(uncompressed,/xl\/charts\/chart1.xml/); assert.match(uncompressed,/t="inlineStr"><is><t xml:space="preserve">=1\+1<\/t>/);
+ assert.match(uncompressed,/xl\/charts\/chart1.xml/); assert.match(uncompressed,/showGridLines="0"/); assert.match(uncompressed,/autoFilter ref="A4:/); assert.match(uncompressed,/mergeCell ref="A1:H1"/); assert.match(uncompressed,/c:smooth val="0"/); assert.match(uncompressed,/t="inlineStr"><is><t xml:space="preserve">=1\+1<\/t>/);
 });

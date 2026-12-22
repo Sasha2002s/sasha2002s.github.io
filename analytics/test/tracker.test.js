@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../../analytics.js', import.meta.url), 'utf8');
-function browser(origin = 'https://sasha2002s.github.io', privacy = {}, {stored={}, path='/Education/', query=''}={}) {
+function browser(origin = 'https://sasha2002s.github.io', privacy = {}, {stored={}, session={}, path='/Education/', query=''}={}) {
   const events = {}, requests = [];
   const document = {
     currentScript: { dataset: { endpoint: 'https://analytics.example/collect' } },
@@ -16,7 +16,7 @@ function browser(origin = 'https://sasha2002s.github.io', privacy = {}, {stored=
   // A tracker accessing persistent storage should fail this test immediately.
   Object.defineProperties(navigator, { localStorage: { get() { throw new Error('browser storage accessed'); } }, cookieEnabled: { get() { throw new Error('cookie accessed'); } } });
   const window = { addEventListener(name, callback) { events[name] = callback; } };
-  runInNewContext(source, { location: { origin, pathname: path, href:origin+path+query }, localStorage:{ getItem(key){return stored[key]||null}, removeItem(key){delete stored[key]} }, document, navigator, window, URL, fetch(url, options) { requests.push({ url, options, body: JSON.parse(options.body) }); return Promise.resolve(new Response(null)); } });
+  runInNewContext(source, { location: { origin, pathname: path, href:origin+path+query }, localStorage:{ getItem(key){return stored[key]||null}, removeItem(key){delete stored[key]} }, sessionStorage:{getItem(key){return session[key]||null},setItem(key,value){session[key]=value}}, document, navigator, window, URL, fetch(url, options) { requests.push({ url, options, body: JSON.parse(options.body) }); return Promise.resolve(new Response(null)); } });
   return { requests, events };
 }
 test('published visit sends a minimal page event once and strips private referral paths', () => {
@@ -56,4 +56,10 @@ test('only safe campaign fields and intentional MotionBridge conversion events a
   click('https://github.com/Sasha2002s/MotionBridge-Release');
   assert.equal(requests[1].body.target,'Add to AltStore');
   assert.equal(requests[2].body.target,'MotionBridge download');
+});
+test('recognized automation and explicit test URL are excluded',()=>{
+ assert.equal(browser(undefined,{webdriver:true}).requests.length,0);
+ const session={}; assert.equal(browser(undefined,{}, {query:'?analytics=off',session}).requests.length,0);
+ assert.equal(browser(undefined,{}, {path:'/Experience/',session}).requests.length,0);
+ assert.equal(browser(undefined,{}, {path:'/Experience/',session:{}}).requests.length,1);
 });
