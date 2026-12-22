@@ -1,6 +1,6 @@
 const encoder = new TextEncoder();
-const PATHS = new Set(['/', '/Experience/', '/Education/', '/Blender-projects/', '/EchoMind/', '/SashaStudy/']);
-const DIMENSIONS = ['total', 'page', 'country', 'city', 'device', 'browser', 'os', 'referrer', 'language', 'event'];
+const PATHS = new Set(['/', '/Experience/', '/Education/', '/Blender-projects/', '/EchoMind/', '/SashaStudy/', '/MotionBridge/', '/MotionBridge/support/']);
+const DIMENSIONS = ['total', 'page', 'country', 'city', 'device', 'browser', 'os', 'referrer', 'language', 'event', 'session', 'engaged', 'entry', 'time', 'campaign', 'source'];
 const SECURITY = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -20,9 +20,22 @@ export function canonicalPath(value) {
   const path = value.split(/[?#]/)[0].replace(/index\.html$/, '').replace(/\/*$/, '/');
   return PATHS.has(path) ? path : null;
 }
+export function campaign(value) {
+  // Only short, explicitly selected marketing labels. Never keep full queries or arbitrary URL content.
+  if (!value || typeof value !== 'object') return '';
+  const tags = ['source','medium','campaign'].map(key => typeof value[key] === 'string' && /^[a-z0-9_-]{1,48}$/i.test(value[key]) ? value[key].toLowerCase() : '');
+  return tags[0] ? tags.filter(Boolean).join(' / ') : '';
+}
+const CONSENT_AGE = 30 * 86400000;
+function validConsent(value) {
+  return typeof value === 'string' && /^\d{13}\.[0-9a-f]{32}$/i.test(value) && Number(value.split('.')[0]) <= Date.now() && Number(value.split('.')[0]) > Date.now() - CONSENT_AGE;
+}
+function count(env, day, dimension, label, amount = 1) {
+  return env.DB.prepare('INSERT INTO metrics(day,dimension,label,views,visitors) VALUES (?,?,?,?,0) ON CONFLICT(day,dimension,label) DO UPDATE SET views=views+excluded.views').bind(day,dimension,label,amount);
+}
 export function platform(ua) {
   const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS / iPadOS' : /Windows/i.test(ua) ? 'Windows' : /Macintosh|Mac OS X/i.test(ua) ? 'macOS' : /CrOS/i.test(ua) ? 'ChromeOS' : /Linux/i.test(ua) ? 'Linux' : 'Other';
-  const browser = /Edg(?:e|A|iOS)?\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS\//.test(ua) ? 'Firefox' : /Chrome\/|CriOS\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  const browser = /Instagram/i.test(ua) ? 'Instagram in-app' : /FBAN|FBAV/i.test(ua) ? 'Facebook in-app' : /Edg(?:e|A|iOS)?\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS\//.test(ua) ? 'Firefox' : /Chrome\/|CriOS\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other';
   const device = /iPad|Tablet/i.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'Tablet' : /Mobi|iPhone|iPod/i.test(ua) ? 'Mobile' : 'Desktop';
   return { os, browser, device };
 }
@@ -75,31 +88,62 @@ async function collect(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...SECURITY, ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, cors);
   const ua = request.headers.get('User-Agent') || '';
-  if (request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1' || /bot|crawler|spider|headless|preview|slurp/i.test(ua) || request.cf?.botManagement?.verifiedBot) return new Response(null, { status: 204, headers: cors });
+  const privateMode = request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1' || /bot|crawler|spider|headless|preview|slurp/i.test(ua) || request.cf?.botManagement?.verifiedBot;
+  const data = await body(request);
+  if (privateMode && data.type !== 'withdraw') return new Response(null, { status: 204, headers: cors });
   if (!env.AUTH_SECRET) return json({ error: 'Not configured' }, 503, cors);
   const ip = request.headers.get('CF-Connecting-IP');
   if (!ip) return json({ error: 'Visitor address unavailable' }, 400, cors);
   const rateKey = await hmac(env.AUTH_SECRET, `${new Date().toISOString().slice(0, 10)}:${ip}`);
   if (!(await env.COLLECT_LIMIT.limit({ key: rateKey })).success) return json({ error: 'Rate limited' }, 429, cors);
-  const data = await body(request);
   const path = canonicalPath(data.path);
-  if (!path || !['pageview', 'download', 'outbound'].includes(data.type)) return json({ error: 'Invalid event' }, 400, cors);
+  if (!path || !['pageview', 'download', 'outbound', 'engagement', 'conversion', 'withdraw'].includes(data.type)) return json({ error: 'Invalid event' }, 400, cors);
   const day = new Date().toISOString().slice(0, 10);
+  if (data.type === 'withdraw') {
+    if (validConsent(data.consent)) await env.DB.prepare('DELETE FROM consent_browsers WHERE id=?').bind(await hmac(env.AUTH_SECRET, 'consent-browser:' + data.consent)).run();
+    return new Response(null, {status:204, headers:cors});
+  }
   // Each day receives a random salt. Deleting it makes old identifiers unreproducible.
   await env.DB.prepare('INSERT OR IGNORE INTO daily_salts(day,salt) VALUES (?,?)').bind(day, b64(crypto.getRandomValues(new Uint8Array(32)))).run();
   const { salt } = await env.DB.prepare('SELECT salt FROM daily_salts WHERE day=?').bind(day).first();
   const id = await hmac(salt, `${env.SITE_ORIGIN}\n${ip}\n${ua.slice(0, 512)}`);
+  const now = Date.now(), cutoff = now - 30 * 60000;
+  const sessionMetric = (dimension, label) => env.DB.prepare(
+    'INSERT INTO metrics(day,dimension,label,views,visitors) VALUES (?,?,?,CASE WHEN EXISTS(SELECT 1 FROM session_state WHERE day=? AND id=? AND last_seen>?) THEN 0 ELSE 1 END,0) ON CONFLICT(day,dimension,label) DO UPDATE SET views=views+excluded.views'
+  ).bind(day,dimension,label,day,id,cutoff);
+  // Count an engagement transition once per measured session. All changes are in one D1 batch.
+  const markEngaged = (condition, ...args) => env.DB.prepare(
+    `INSERT INTO metrics(day,dimension,label,views,visitors) VALUES (?,'engaged','all',CASE WHEN EXISTS(SELECT 1 FROM session_state WHERE day=? AND id=? AND last_seen>? AND engaged=0 AND (${condition})) THEN 1 ELSE 0 END,0) ON CONFLICT(day,dimension,label) DO UPDATE SET views=views+excluded.views`
+  ).bind(day,day,id,cutoff,...args);
+  if (data.type === 'engagement') {
+    const seconds = Number(data.seconds);
+    if (!Number.isInteger(seconds) || seconds < 1 || seconds > 30) return json({error:'Invalid engagement'},400,cors);
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO metrics(day,dimension,label,views,visitors) VALUES (?,'time',?,CASE WHEN EXISTS(SELECT 1 FROM session_state WHERE day=? AND id=? AND last_seen>?) THEN ? ELSE 0 END,0) ON CONFLICT(day,dimension,label) DO UPDATE SET views=views+excluded.views").bind(day,path,day,id,cutoff,seconds),
+      markEngaged('seconds + ? >= 10',seconds),
+      env.DB.prepare('UPDATE session_state SET seconds=seconds+?,engaged=CASE WHEN seconds+?>=10 THEN 1 ELSE engaged END,last_seen=? WHERE day=? AND id=? AND last_seen>?').bind(seconds,seconds,now,day,id,cutoff),
+      env.DB.prepare('UPDATE visitors SET last_seen=? WHERE day=? AND id=? AND last_seen>?').bind(now,day,id,cutoff)
+    ]);
+    return new Response(null,{status:204,headers:cors});
+  }
   if (data.type !== 'pageview') {
     // Restrict events to known download categories or hostnames, never arbitrary URLs or query strings.
     let target;
-    try {
+    if (data.type === 'conversion') {
+      if (!path.startsWith('/MotionBridge/') || !['MotionBridge download','Add to AltStore'].includes(data.target)) return json({error:'Invalid conversion'},400,cors);
+      target = data.target;
+    } else try {
       const url = new URL(data.target, env.SITE_ORIGIN);
       if (!['http:', 'https:'].includes(url.protocol)) throw new Error('target');
       target = data.type === 'download' ? (/\.pdf$/i.test(url.pathname) ? 'PDF / CV' : 'Asset download') : clean(url.hostname, 100);
       if (data.type === 'outbound' && url.origin === env.SITE_ORIGIN) throw new Error('target');
     } catch { return json({ error: 'Invalid target' }, 400, cors); }
-    await env.DB.prepare("INSERT INTO metrics(day,dimension,label,views,visitors) VALUES (?,'event',?,1,0) ON CONFLICT(day,dimension,label) DO UPDATE SET views=views+1")
-      .bind(day, `${data.type}: ${target}`).run();
+    await env.DB.batch([
+      count(env,day,'event',`${data.type}: ${target}`),
+      markEngaged('1=1'),
+      env.DB.prepare('UPDATE session_state SET engaged=1,last_seen=? WHERE day=? AND id=? AND last_seen>?').bind(now,day,id,cutoff),
+      env.DB.prepare('UPDATE visitors SET last_seen=? WHERE day=? AND id=? AND last_seen>?').bind(now,day,id,cutoff)
+    ]);
     return new Response(null, { status: 204, headers: cors });
   }
   const cf = request.cf || {};
@@ -117,6 +161,16 @@ async function collect(request, env) {
   batch.push(env.DB.prepare("INSERT INTO metrics(day,dimension,label,views,visitors) VALUES (?,'page',?,1,CASE WHEN EXISTS(SELECT 1 FROM page_visitors WHERE day=? AND path=? AND id=?) THEN 0 ELSE 1 END) ON CONFLICT(day,dimension,label) DO UPDATE SET views=views+1,visitors=visitors+excluded.visitors").bind(day, path, day, path, id));
   batch.push(env.DB.prepare('INSERT OR IGNORE INTO page_visitors(day,path,id) VALUES (?,?,?)').bind(day, path, id));
   batch.push(env.DB.prepare('INSERT INTO visitors(day,id,last_seen) VALUES (?,?,?) ON CONFLICT(day,id) DO UPDATE SET last_seen=excluded.last_seen').bind(day, id, Date.now()));
+  batch.push(sessionMetric('session','all'));
+  batch.push(sessionMetric('entry',path));
+  batch.push(sessionMetric('source',dimensions.referrer));
+  const tag = campaign(data.campaign);
+  if (tag) batch.push(sessionMetric('campaign',tag));
+  batch.push(markEngaged('pageviews >= 1'));
+  batch.push(env.DB.prepare(`INSERT INTO session_state(day,id,last_seen,pageviews,seconds,engaged) VALUES (?,?,?,1,0,0)
+    ON CONFLICT(day,id) DO UPDATE SET pageviews=CASE WHEN last_seen<=? THEN 1 ELSE pageviews+1 END, seconds=CASE WHEN last_seen<=? THEN 0 ELSE seconds END,
+    engaged=CASE WHEN last_seen<=? THEN 0 WHEN pageviews>=1 THEN 1 ELSE engaged END,last_seen=excluded.last_seen`).bind(day,id,now,cutoff,cutoff,cutoff));
+  if (validConsent(data.consent)) batch.push(env.DB.prepare('INSERT OR IGNORE INTO consent_browsers(day,id) VALUES (?,?)').bind(day,await hmac(env.AUTH_SECRET,'consent-browser:'+data.consent)));
   await env.DB.batch(batch);
   return new Response(null, { status: 204, headers: cors });
 }
@@ -145,7 +199,11 @@ async function stats(request, env) {
   if (!range) return json({ error: 'Choose a valid date range up to 366 days, ending no later than today' }, 400);
   const { results } = await env.DB.prepare('SELECT day,dimension,label,views,visitors FROM metrics WHERE day BETWEEN ? AND ? ORDER BY day').bind(range.start, range.end).all();
   const active = await env.DB.prepare('SELECT COUNT(*) AS count FROM visitors WHERE last_seen > ?').bind(Date.now() - 300000).first();
-  return json({ ...range, timezone: 'UTC', active: active.count, rows: results, dimensions: DIMENSIONS });
+  const since = await env.DB.prepare("SELECT value FROM analytics_meta WHERE key='enhanced_since'").first();
+  const consentStart = new Date(Date.now() - 29 * 86400000).toISOString().slice(0,10);
+  const consenting = await env.DB.prepare('SELECT COUNT(DISTINCT id) AS count FROM consent_browsers WHERE day BETWEEN ? AND ?').bind(range.start > consentStart ? range.start : consentStart, range.end).first();
+  return json({ ...range, timezone: 'UTC', active: active.count, rows: results, dimensions: DIMENSIONS, enhancedSince:since?.value || null,
+    consentStart:range.start > consentStart ? range.start : consentStart, consentingBrowsers:consenting.count });
 }
 export default {
   async fetch(request, env) {
@@ -169,6 +227,8 @@ export default {
     const day = new Date().toISOString().slice(0, 10);
     // UTC rollover retires yesterday's IDs while preserving only aggregate statistics.
     await env.DB.batch([
+      env.DB.prepare('DELETE FROM session_state WHERE day < ?').bind(day),
+      env.DB.prepare('DELETE FROM consent_browsers WHERE day < ?').bind(new Date(Date.now() - 29 * 86400000).toISOString().slice(0,10)),
       env.DB.prepare('DELETE FROM visitors WHERE day < ?').bind(day),
       env.DB.prepare('DELETE FROM page_visitors WHERE day < ?').bind(day),
       env.DB.prepare('DELETE FROM daily_salts WHERE day < ?').bind(day),

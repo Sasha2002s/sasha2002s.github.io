@@ -95,6 +95,15 @@ function render() {
   $('visitor-label').textContent = dataset.start === dataset.end ? 'Daily unique visitors' : 'Daily unique visitors · sum';
   const events = aggregate('event');
   for (const [id, prefix] of [['downloads', 'download:'], ['outbound', 'outbound:']]) $(id).textContent = fmt(events.filter(row => row.label.startsWith(prefix)).reduce((sum, row) => sum + row.views, 0));
+  const available = dataset.enhancedSince && dataset.end >= dataset.enhancedSince;
+  const amount = dim => aggregate(dim).reduce((a,x)=>a+x.views,0);
+  $('sessions').textContent = available ? fmt(amount('session')) : '—';
+  $('engaged').textContent = available ? fmt(amount('engaged')) : '—';
+  $('conversions').textContent = available ? fmt(events.filter(x=>x.label.startsWith('conversion:')).reduce((a,x)=>a+x.views,0)) : '—';
+  $('consenting').textContent = available && dataset.end >= dataset.consentStart ? fmt(dataset.consentingBrowsers || 0) : '—';
+  $('consent-range').textContent = 'Opt-in browsers only · retained window from ' + (dataset.consentStart || '—');
+  $('coverage').textContent = dataset.enhancedSince ? 'Enhanced metrics collected since ' + dataset.enhancedSince + ' UTC (first day may be partial). Earlier session, time and conversion values are unavailable, not zero.' : 'Enhanced metrics unavailable.';
+  for (const [id,dim] of [['entry-list','entry'],['source-list','source'],['campaign-list','campaign'],['time-list','time']]) list(id,dim,'views');
   $('active').textContent = fmt(dataset.active || 0);
   chart(); list('page-list', 'page', 'views'); list('location-list', locationMode); list('platform-list', platformMode); list('referrer-list', 'referrer'); list('language-list', 'language'); list('event-list', 'event', 'views');
   $('updated').textContent = `Updated ${new Date().toLocaleTimeString()} · ${dataset.start} to ${dataset.end} · UTC reporting days`;
@@ -104,7 +113,7 @@ async function load() {
   if (!$('start').value || !$('end').value || $('end').value < $('start').value || Date.parse($('end').value) - Date.parse($('start').value) > 365 * 86400000 || $('end').value > iso(new Date())) {
     $('status').textContent = 'Choose valid dates covering up to 366 days, ending no later than today.'; $('status').classList.add('error'); return;
   }
-  loading = true; $('export').disabled = true; $('refresh').disabled = true;
+  loading = true; $('export').disabled = true; $('export-xlsx').disabled = true; $('refresh').disabled = true;
   $('status').classList.remove('error'); $('status').textContent = 'Loading your statistics…';
   try {
     // Always load measured data so the dashboard cannot display fictional traffic as real visits.
@@ -114,7 +123,7 @@ async function load() {
     if (!response.ok) throw new Error(data.error || 'Unable to load statistics');
     dataset = data;
     render(); $('status').textContent = dataset.rows.length ? 'Measured traffic · Daily unique estimates · UTC' : 'No visits recorded yet. Statistics will appear after the website tracker is published and visitors arrive.';
-    $('export').disabled = false;
+    $('export').disabled = false; $('export-xlsx').disabled = false;
   } catch (error) {
     $('status').textContent = `${error.message}. ${dataset ? 'The dashboard still shows the last successful date range below.' : 'Try refreshing.'}`; $('status').classList.add('error');
   } finally { loading = false; $('refresh').disabled = false; }
@@ -152,9 +161,15 @@ $('export').addEventListener('click', () => {
   if (!dataset) return;
   // Neutralize spreadsheet formulas even when a referrer or location begins with a formula character.
   const cell = value => '"' + String(value).replace(/^[=+@\-\t\r]/, "'$&").replaceAll('"', '""') + '"';
-  const rows = [['Date (UTC)', 'Breakdown', 'Label', 'Page views / clicks', 'Daily unique visitors'], ...dataset.rows.map(row => [row.day, row.dimension, row.label, row.views, row.visitors])];
+  const rows = [['Date (UTC)', 'Breakdown', 'Label', 'Value (views / clicks / seconds / sessions)', 'Daily unique visitor estimates'], ...dataset.rows.map(row => [row.day, row.dimension, row.label, row.views, row.visitors])];
   const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(row => row.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const link = el('a'); link.href = url; link.download = `sasha-analytics-${dataset.start}-${dataset.end}.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$('export-xlsx').addEventListener('click', () => {
+  if (!dataset) return;
+  const url=URL.createObjectURL(PortfolioWorkbook.build(dataset));
+  const link=el('a'); link.href=url; link.download=`sasha-analytics-${dataset.start}-${dataset.end}.xlsx`;
+  link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $('start').max = $('end').max = iso(new Date());
 setInterval(() => { if (token && !document.hidden && !$('dashboard').hidden) load(); }, 60000);
