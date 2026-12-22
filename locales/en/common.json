@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Sasha — Software Developer",
-    "description": "Portfolio of Sasha, a software developer and Wirtschaft & Informatik student at Hochschule Zittau/Görlitz."
+    "title": "Oleksandr Stiepanov | Software Developer & Business Informatics",
+    "description": "Portfolio of Oleksandr Stiepanov, Business Informatics student and independent developer behind MotionBridge."
   },
   "brand": {
-    "name": "Sasha",
-    "tagline": "Software Development • Apps • Games & 3D"
+    "name": "Oleksandr Stiepanov",
+    "tagline": "Cross-platform development · Business Informatics"
   },
   "nav": {
     "home": "Home",
@@ -14,129 +14,144 @@
     "blender": "Blender"
   },
   "hero": {
-    "title_line1": "Hi — I’m Sasha.",
-    "title_line2": "I build practical digital products.",
-    "description": "I’m a software developer and Wirtschaft & Informatik student at Hochschule Zittau/Görlitz. I work across Apple platforms, web technologies, game development, and 3D workflows.",
-    "chip1": "Swift • SwiftUI • Xcode",
-    "chip2": "Unity • C#",
-    "chip3": "Blender • 3D assets",
-    "chip4": "HSZG • Germany",
-    "portrait_alt": "Portrait of Sasha"
+    "title_line1": "Hi, I’m Oleksandr (Sasha).",
+    "title_line2": "I build software people can use.",
+    "description": "I study Wirtschaft und Informatik at Hochschule Zittau/Görlitz and develop practical apps across mobile and desktop. I enjoy taking an idea from interface design and a working prototype to testing and release.",
+    "chip1": "Swift · SwiftUI",
+    "chip2": "C# · .NET · Java",
+    "chip3": "Product development · Git",
+    "chip4": "HSZG · Germany",
+    "portrait_alt": "Portrait of Sasha",
+    "availability": "Open to internships, working-student roles and collaborative software projects."
   },
   "cta": {
-    "download_cv": "⬇️ Download CV",
-    "see_experience": "💼 See experience",
-    "education": "🎓 Education"
+    "download_cv": "Download CV",
+    "see_experience": "See experience",
+    "education": "Education",
+    "projects": "Explore projects",
+    "linkedin": "LinkedIn",
+    "github": "GitHub"
   },
   "about": {
     "title": "About me",
-    "text": "I enjoy taking ideas from early prototypes to functional, polished products. I started with iOS and SwiftUI and have expanded into web and backend development, Unity, and original 3D asset creation in Blender.",
-    "li1": "Approach: practical solutions, rapid prototyping, and careful iteration",
-    "li2": "Interests: Apple platforms, game systems, and 3D workflows",
-    "li3": "Languages: English, Ukrainian, Russian, and German"
+    "text": "I grew up in Lviv, Ukraine, and moved to Germany in 2022. After an intensive German course and Studienkolleg, I began my bachelor’s degree. I combine software engineering with an interest in business and product development.",
+    "li1": "Approach: practical problem-solving, rapid prototyping and careful iteration.",
+    "li2": "Experience: independent projects, teamwork and an early-stage startup initiative.",
+    "li3": "Languages: Ukrainian (native), English, Russian and German (fluent)."
   },
   "building": {
     "title": "What I’m building now",
-    "text": "I’m currently developing a 3D survival-game prototype in Unity, creating its supporting assets in Blender, and continuing smaller software and web projects alongside my studies.",
-    "li1": "Gameplay systems: interaction, inventory, crafting, and environments",
-    "li2": "Original game-ready models, materials, animation, and FBX workflows",
-    "li3": "A growing library of free downloadable Blender assets"
+    "text": "My main project is MotionBridge, a cross-platform remote that connects smartphones and computers. I also work on lightweight productivity and study tools.",
+    "li1": "Native applications for iOS, Android, macOS and Windows.",
+    "li2": "Motion-based input, networking, screen preview and audio.",
+    "li3": "Usability, performance, platform parity and release automation."
   },
   "skills": {
-    "title": "Skills snapshot",
-    "li1": "Apple development: Swift, SwiftUI, Xcode, UIKit fundamentals",
-    "li2": "Web & backend: JavaScript, React, Node.js, REST APIs",
-    "li3": "Cloud & realtime: Firebase, Firestore, APNs, video SDK integration",
-    "li4": "Game & 3D: Unity, C#, Blender, modeling, materials, and animation",
-    "li5": "Tools: Git, GitHub, VS Code, Xcode"
+    "title": "Technical skills",
+    "li1": "Native apps: Swift, SwiftUI, Xcode; C# and .NET for Windows; Java and Android Studio.",
+    "li2": "Web & backend: HTML, CSS, JavaScript, REST APIs and basic Java server development.",
+    "li3": "Data & business: SQL and Python fundamentals, data research and analysis, SAP GUI.",
+    "li4": "Cloud & tools: Git, GitHub Actions, Firebase, Cloudflare Workers and D1.",
+    "li5": "AI-assisted development: Codex and other coding agents for task delegation, debugging, review and testing.",
+    "li6": "Office & design: Word, Excel, PowerPoint, Blender and interface prototyping."
   },
   "featured": {
     "eyebrow": "Selected work",
-    "title": "Projects you can explore",
-    "subtitle": "A closer look at the products and creative work I can share publicly.",
+    "title": "Projects I’ve built",
+    "subtitle": "Working software, public releases, prototypes and original creative work.",
     "echomind": {
-      "kicker": "iOS product",
+      "kicker": "Earlier iOS project · prototype",
       "title": "EchoMind",
-      "text": "A voice-first notes app that turns recordings into transcripts, summaries, and clearer next actions.",
+      "text": "A voice-first recording and transcription app exploring on-device speech recognition, summaries and productivity tools.",
       "cta": "Explore EchoMind"
     },
     "blender": {
-      "kicker": "3D asset library",
+      "kicker": "Creative project · reusable 3D assets",
       "title": "Free Blender Assets",
-      "text": "Downloadable BLEND and FBX models, including a chest, backpack, anvil, robots, and toy vehicles.",
+      "text": "Original downloadable BLEND and FBX models created in Blender.",
       "cta": "Browse free assets"
     },
     "sashastudy": {
-      "kicker": "Mac & iOS study app",
+      "kicker": "Independent study app · iOS & macOS",
       "title": "Sasha Study",
       "text": "A native study companion with flashcards, quizzes, exam planning and your own materials.",
       "cta": "Explore Sasha Study"
     },
     "motionbridge": {
-      "kicker": "iPhone · Android · Mac · Windows",
-      "text": "A motion-controlled remote that turns your iPhone or Android phone into a pointer, touchpad and more for your computer.",
-      "cta": "Explore MotionBridge"
+      "kicker": "Flagship project · iOS · Android · macOS · Windows",
+      "text": "A motion-based remote that turns a phone into a pointer, touchpad, keyboard and presentation controller, with computer screen preview and audio features. I design, build, test and package the native apps across four platforms.",
+      "cta": "Explore MotionBridge",
+      "release": "Public releases",
+      "alt": "MotionBridge promotional image: your computer in your hands"
     }
   },
   "experience": {
     "meta": {
-      "title": "Experience — Sasha",
-      "description": "Software projects and technical experience across Apple development, web technologies, Unity, and Blender."
+      "title": "Experience & Projects | Oleksandr Stiepanov",
+      "description": "Cross-platform development, practical software projects, startup teamwork and customer service experience."
     },
     "hero": {
-      "title": "My Work Experience",
-      "subtitle": "A focused overview of projects, roles, and technical contributions I’ve made so far.",
-      "chip1": "Swift & SwiftUI",
-      "chip2": "Unity & C#",
-      "chip3": "Web & Backend",
-      "chip4": "Blender & 3D",
-      "projects_cta": "🚀 My projects (for now only this)"
+      "title": "Experience & projects",
+      "subtitle": "A selection of the software I have built, the teams I have worked with and the practical experience I bring.",
+      "chip1": "Native apps",
+      "chip2": "Cross-platform development",
+      "chip3": "Product design & testing",
+      "chip4": "Business Informatics"
     },
     "cards": {
       "globosense": {
-        "title": "GloboSense — iOS Developer",
-        "meta": "2024 — February 2026 · Remote",
-        "li1": "Architected SwiftUI interface and navigation structure.",
-        "li2": "Integrated authentication, database logic, and realtime features.",
-        "li3": "Worked with video call SDKs and debugged live media pipelines.",
-        "li4": "Optimized state management and performance for scalability."
+        "title": "GloboSense | Project Lead Developer",
+        "meta": "March 2025 – February 2026 · Startup project",
+        "li1": "Co-developed an app connecting users with human interpreters through video calls.",
+        "li2": "Implemented parts of the iOS interface, authentication, language search and video-call flows.",
+        "li3": "Worked collaboratively on product design, technical decisions, testing and iteration.",
+        "li4": "The project received the futureSAX InnoStartBonus, giving me practical experience with entrepreneurship and product development."
       },
       "independent": {
-        "title": "Independent Development",
+        "title": "Independent development",
         "meta": "Ongoing",
-        "li1": "Built native Apple-platform prototypes, including a macOS PDF utility.",
-        "li2": "Explored web, backend, and deployment workflows through practical projects.",
-        "li3": "Turned product ideas into functional prototypes and iterated through hands-on testing."
+        "li1": "Built EchoMind, an iOS voice-recording and transcription prototype.",
+        "li2": "Developed Sasha Study, a native study companion, and explored web and backend projects alongside university work.",
+        "li3": "Created original 3D assets and released selected models for reuse."
       },
       "focus": {
-        "title": "Technical Focus",
-        "li1": "Apple-platform application development",
-        "li2": "Gameplay systems and C# development",
-        "li3": "Web, backend, and cloud integration",
-        "li4": "3D modeling and game-asset workflows"
+        "title": "Technical focus",
+        "li1": "Native app development and platform-specific user experiences.",
+        "li2": "Networking, APIs and practical data workflows.",
+        "li3": "Product prototyping, testing, debugging and release management.",
+        "li4": "AI-assisted development with independent review and verification of results."
       },
       "direction": {
-        "title": "Current Direction",
-        "text": "I’m expanding from native app development into game development and 3D production while continuing to build software across Apple platforms and the web. I learn technologies by using them to create real, testable projects."
+        "title": "Current direction",
+        "text": "I’m looking to gain practical experience in software development and business information systems while continuing to improve my own products. I’m interested in internships, working-student roles and collaborative projects."
       },
       "projects": {
-        "title": "My projects",
-        "text": "Selected work includes EchoMind, a Unity survival-game prototype, and a growing library of free Blender assets.",
-        "cta": "🔗 Open EchoMind project page"
-      },
-      "unity": {
-        "title": "Unity Survival Game — Game Development",
-        "meta": "Current project",
-        "li1": "Developing player interaction, inventory, and item systems in C#.",
-        "li2": "Building resource gathering, crafting, environmental systems, and enemy behavior.",
-        "li3": "Creating supporting game-ready assets and workflows in Blender."
+        "title": "Other projects",
+        "text": "Explore my earlier productivity and study applications, or browse my original Blender assets.",
+        "echo": "Explore EchoMind",
+        "study": "Explore Sasha Study"
       },
       "blenderLibrary": {
-        "title": "Free Blender Asset Library — 3D Modeling",
-        "meta": "Current project",
+        "title": "Free Blender Assets | 3D modeling",
+        "meta": "Creative project",
         "li1": "Creating original models with materials, lighting, and presentation renders.",
         "li2": "Preparing selected assets as reusable .blend and .fbx downloads.",
         "cta": "Browse free assets"
+      },
+      "motionbridge": {
+        "title": "MotionBridge | Independent developer",
+        "meta": "2026 – Present · University and independent project · Public releases",
+        "li1": "Designed and implemented native remote-control apps for iOS, Android, macOS and Windows.",
+        "li2": "Built motion-based pointing, touchpad and keyboard controls, presentation tools and computer screen preview.",
+        "li3": "Worked on local networking, connection reliability, audio, performance and platform-specific interfaces.",
+        "li4": "Presented a working prototype at university and published installable preview builds; maintained GitHub release and documentation workflows.",
+        "cta": "Explore MotionBridge"
+      },
+      "coffee": {
+        "title": "Coffee-Time | Café team member",
+        "meta": "March – June 2024 · Bautzen, Germany",
+        "li1": "Supported daily café operations and served customers.",
+        "li2": "Developed practical communication, reliability and teamwork skills."
       }
     }
   },
@@ -144,7 +159,7 @@
     "skipToContent": "Skip to content",
     "languageSelector": "Language selector",
     "brand": {
-      "tagline": "Software Development • Apps • Games & 3D"
+      "tagline": "Cross-platform development · Business Informatics"
     },
     "footer": {
       "thanks": "Thank you for reading.",
@@ -155,49 +170,61 @@
   },
   "education": {
     "head": {
-      "title": "Education — Sasha",
-      "description": "Education and practical learning path of Sasha, a Wirtschaft & Informatik student and software developer."
+      "title": "Education & Certificates | Oleksandr Stiepanov",
+      "description": "Bachelor’s studies in Business Informatics, preparatory studies and Google Data Analytics course certificates."
     },
     "hero": {
-      "title": "My Education",
-      "subtitle": "A short timeline of my studies and what I focused on.",
+      "title": "Education & certificates",
+      "subtitle": "My academic path and the skills I develop through practical projects and independent learning.",
       "chips": {
-        "businessInformatics": "Business & Informatics",
+        "businessInformatics": "Business Informatics",
         "networks": "Computer Networks",
-        "law": "Law (BGB basics)",
-        "productMindset": "Product building mindset"
+        "law": "Databases & Data Analytics",
+        "productMindset": "Product development"
       }
     },
     "cards": {
       "hszg": {
-        "title": "Hochschule Zittau/Görlitz (HSZG)",
-        "meta": "Germany · 2023 — Present",
-        "text": "Study focus: Wirtschaft & Informatik (business + computer science). I combine technical courses with business fundamentals.",
+        "title": "Hochschule Zittau/Görlitz | Bachelor’s studies",
+        "meta": "October 2024 – Present · Germany",
+        "text": "Degree programme: Wirtschaft und Informatik, combining computer science, information systems and business fundamentals.",
         "bullets": {
-          "modules": "Modules: Business Informatics, BWL/VWL basics, networking, and IT/security topics",
-          "handsOn": "Hands-on work: software, web, Unity, and Blender projects alongside my studies"
+          "modules": "Coursework in programming, databases, computer networks, information systems and business subjects.",
+          "handsOn": "Practical university work includes mobile applications, web engineering and human-computer interaction."
         }
       },
       "school": {
-        "title": "School / Secondary Education",
-        "meta": "Lviv · 2015 — 2022",
+        "title": "Lviv Economic Lyceum (NVK SHEL)",
+        "meta": "2015 – 2022 · Lviv, Ukraine",
         "bullets": {
-          "economics": "General education with a focus on economics",
-          "skills": "Learned structured study habits and presentation skills"
+          "economics": "Secondary education with a focus on economics.",
+          "skills": "Completed Ukrainian school remotely after moving to Germany in 2022."
         }
       },
       "selfLearning": {
-        "title": "Self-Learning",
+        "title": "Independent learning",
         "meta": "Ongoing",
         "bullets": {
-          "swift": "Swift & SwiftUI through practical Apple-platform projects",
-          "video": "Unity and C# through gameplay-system development",
-          "backend": "Blender, web, and backend workflows through self-directed projects"
+          "swift": "Native development with Swift, SwiftUI, C# and Java.",
+          "video": "Data analytics and SQL/Python fundamentals through coursework and independent practice.",
+          "backend": "Web, backend, cloud deployment and AI-assisted engineering through working projects."
         }
       },
       "improving": {
-        "title": "What I’m improving right now",
-        "text": "Connecting software engineering, game development, and 3D production while strengthening the business perspective from my degree."
+        "title": "What I’m improving now",
+        "text": "Strengthening my technical foundation and learning how to develop reliable, usable software while combining it with the business perspective from my degree."
+      },
+      "prep": {
+        "title": "Language course & Studienkolleg | HSZG",
+        "meta": "August 2022 – February 2024",
+        "text": "Completed an intensive German course (August 2022 – February 2023) and Studienkolleg (March 2023 – February 2024) in preparation for university."
+      },
+      "certificates": {
+        "title": "Google Data Analytics | Coursera",
+        "text": "Four individual courses completed in 2026. These are separate course certificates, not the completed Professional Certificate.",
+        "note": "Topics include data literacy, asking analytical questions, data preparation and cleaning.",
+        "link": "View LinkedIn profile",
+        "ios": "Additional course certificate: Introduction to iOS Mobile Application Development (Coursera, May 2025)."
       }
     }
   },
@@ -289,11 +316,13 @@
   },
   "footer": {
     "closing": "Thank you for visiting.",
-    "copyright": "© 2026 Sasha. All rights reserved.",
+    "copyright": "© 2026 Oleksandr Stiepanov",
     "contact": "Contact",
     "email_label": "Email:",
     "tel_label": "Tel:",
-    "analytics_notice": "Analytics notice"
+    "analytics_notice": "Analytics notice",
+    "linkedin": "LinkedIn",
+    "github": "GitHub"
   },
   "echomind": {
     "meta": {
