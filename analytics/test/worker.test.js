@@ -8,6 +8,7 @@ import worker, { canonicalPath, platform, referrerHost, dateRange } from '../src
 function environment() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(readFileSync(new URL('../migrations/0001_analytics.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0002_sessions.sql', import.meta.url), 'utf8'));
   function prepare(sql) {
     let values = [];
     return { bind(...args) { values = args; return this; }, async run() { return sqlite.prepare(sql).run(...values); }, async first() { return sqlite.prepare(sql).get(...values); }, async all() { return { results: sqlite.prepare(sql).all(...values) }; } };
@@ -122,4 +123,55 @@ test('scheduled cleanup deletes retired identifiers and salts, preserving recent
 test('dashboard responses prevent framing, indexing and caching', async () => {
   const env = environment(); const response = await worker.fetch(new Request('https://stats.example/'), env);
   assert.equal(response.headers.get('X-Frame-Options'), 'DENY'); assert.match(response.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/); assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow'); assert.equal(response.headers.get('Set-Cookie'), null);
+});
+test('MotionBridge and support are measured; clicks are separate conversions', async () => {
+  const env=environment(); await visit(env,{path:'/MotionBridge/'});
+  await visit(env,{path:'/MotionBridge/support/'});
+  await visit(env,{path:'/MotionBridge/',type:'conversion',target:'Add to AltStore'});
+  await visit(env,{path:'/MotionBridge/',type:'conversion',target:'MotionBridge download'});
+  assert.equal(metric(env,'page','/MotionBridge/').views,1);
+  assert.equal(metric(env,'page','/MotionBridge/support/').views,1);
+  assert.equal(metric(env,'event','conversion: Add to AltStore').views,1);
+  assert.equal(metric(env,'event','conversion: MotionBridge download').views,1);
+  assert.equal(metric(env,'session','all').views,1);
+  assert.equal(metric(env,'entry','/MotionBridge/').views,1);
+  assert.equal(metric(env,'engaged','all').views,1);
+});
+test('sessions restart after inactivity, time is bounded and engagement counted only once',async()=>{
+  const env=environment();await visit(env,{campaign:{source:'instagram',campaign:'launch'}});
+  await visit(env,{type:'engagement',seconds:5});
+  await visit(env,{type:'engagement',seconds:5});
+  await visit(env,{type:'engagement',seconds:15});
+  assert.equal(metric(env,'time','/').views,25);
+  assert.equal(metric(env,'engaged','all').views,1);
+  assert.equal((await visit(env,{type:'engagement',seconds:300})).status,400);
+  env.sqlite.prepare('UPDATE session_state SET last_seen=?').run(Date.now()-31*60000);
+  await visit(env,{path:'/Education/'});
+  assert.equal(metric(env,'session','all').views,2);
+  assert.equal(metric(env,'total','all').visitors,1);
+  assert.equal(metric(env,'entry','/Education/').views,1);
+  assert.equal(metric(env,'campaign','instagram / launch').views,1);
+  await visit(env,{type:'engagement',seconds:10,path:'/Education/'});
+  assert.equal(metric(env,'engaged','all').views,2);
+});
+test('only explicit valid browser tokens enter separate voluntary measurement; withdrawal removes them',async()=>{
+  const env=environment();const token=Date.now()+'.'+'a'.repeat(32);
+  await visit(env);await visit(env,{consent:'invalid'});
+  assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM consent_browsers').get().n,0);
+  await visit(env,{consent:token});await visit(env,{consent:token},{'CF-Connecting-IP':'192.0.2.9'});
+  assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM consent_browsers').get().n,1);
+  assert.notEqual(env.sqlite.prepare('SELECT id FROM consent_browsers').get().id,token);
+  await visit(env,{type:'withdraw',consent:token},{'Sec-GPC':'1'});
+  assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM consent_browsers').get().n,0);
+  assert.equal(metric(env,'total','all').views,4);
+});
+test('migration and cleanup preserve old aggregate rows',async()=>{
+  const env=environment();const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  env.sqlite.prepare("INSERT INTO metrics VALUES (?,'total','all',15,3)").run(yesterday);
+  env.sqlite.prepare("INSERT INTO session_state VALUES (?,'old',1,1,1,0)").run(yesterday);
+  env.sqlite.prepare("INSERT INTO consent_browsers VALUES ('2000-01-01','expired')").run();
+  await worker.scheduled({},env);
+  assert.equal(env.sqlite.prepare("SELECT views FROM metrics WHERE day=?").get(yesterday).views,15);
+  assert.equal(env.sqlite.prepare("SELECT COUNT(*) AS n FROM session_state").get().n,0);
+  assert.equal(env.sqlite.prepare("SELECT COUNT(*) AS n FROM consent_browsers").get().n,0);
 });
