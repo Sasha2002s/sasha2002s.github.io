@@ -104,6 +104,11 @@ document.addEventListener("DOMContentLoaded", () => {
     strip.append(thumb);
   });
 
+  function cycle(step) {
+    strip.children[(current + step + models.length) % models.length].click();
+  }
+  $('#stage [data-action="prev"]').onclick = () => cycle(-1);
+  $('#stage [data-action="next"]').onclick = () => cycle(1);
   $("#retry").onclick = loadModel;
   all("[data-mode]").forEach(button => button.onclick = () => {
     all("[data-mode]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));

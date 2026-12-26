@@ -27,7 +27,7 @@ export function createStudio(canvas, onSpin, onFailure) {
   scene.add(key, rim, fill, new THREE.HemisphereLight(0xfffaff, 0x88789a, 1.1));
 
   let visible = false, frame = 0, last = 0, mode = 'lit', homeAngle = 0;
-  let homeDistance = 4;
+  let homeDistance = 4, fit = 4;
   function draw() {
     frame = 0;
     if (!visible || document.hidden || !target.children.length) return;
@@ -63,7 +63,7 @@ export function createStudio(canvas, onSpin, onFailure) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const previous = homeDistance;
-    homeDistance = 4.55 / Math.min(1, camera.aspect);
+    homeDistance = Math.max(fit, 4.1 / camera.aspect);
     if (camera.position.length()) {
       camera.position.multiplyScalar(homeDistance / previous);
       orbit.update();
@@ -142,7 +142,10 @@ export function createStudio(canvas, onSpin, onFailure) {
       if (!geo.attributes.normal) geo.computeVertexNormals();
       const colors = [node.material].flat().map(material => {
         const color = material.color?.clone() || new THREE.Color(0xcccccc);
-        if (id === 'anvil') color.set(0x737989);
+        // These Blender exports store linear diffuse values, while FBXLoader
+        // interprets them as sRGB. Undo that extra conversion once.
+        color.convertLinearToSRGB();
+        if (id === 'anvil') color.set(0x666875);
         if (/light/i.test(material.name)) color.set(0xffcc81);
         material.dispose();
         return new THREE.MeshStandardMaterial({
@@ -171,7 +174,9 @@ export function createStudio(canvas, onSpin, onFailure) {
     model.position.sub(center);
     target.scale.setScalar(1 / Math.sqrt(radiusSq));
     target.add(model);
-    homeAngle = { chest: -0.56, backpack: -0.57, anvil: 0.58, tank4: 0.25 }[id] ?? 0.72;
+    homeAngle = { chest: -0.56, backpack: -0.57, anvil: 2.55, tank4: 0.8 }[id] ?? 0.72;
+    fit = { robot1: 3.46, chest: 3.52, backpack: 4.05, anvil: 3.05,
+      tank1: 3.88, tank2: 3.08, tank3: 3.9, tank4: 2.95 }[id] || 4;
     resize();
     reset();
     shade(mode);
