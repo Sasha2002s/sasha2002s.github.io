@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sasha2002s.github.io/sitemap.xml
