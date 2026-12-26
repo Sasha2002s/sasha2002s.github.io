@@ -21,3 +21,4 @@
 .promo:focus-within { outline: 3px solid var(--red); outline-offset: 4px }
 .release-version { display: inline-block; margin-inline-start: .55em; padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px; font-size: 13px; letter-spacing: .03em; text-transform: none; font-variant-numeric: tabular-nums }
 .release-version:hover, .release-version:focus-visible { text-decoration: underline }
+.pro { padding-top: 0 }
