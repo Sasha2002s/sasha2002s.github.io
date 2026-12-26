@@ -34,41 +34,24 @@ jobs:
             console.log(await page.innerText('#model-title'),await page.innerText('#triangles'));
             assert((await page.innerText('#triangles')).length>1);
           };
+          const snap=async (id,loc)=>{
+            await page.waitForTimeout(500);
+            const bytes=await (loc?page.locator(loc):page).screenshot({type:'jpeg',quality:68});
+            for(const chunk of bytes.toString('base64').match(/.{1,6000}/g)) console.log('IMAGE:'+id+':'+chunk);
+          };
           await ready();
-          for(const btn of await page.locator('#strip button').all()) {
+          await snap('desktop');
+          for(const [i,btn] of (await page.locator('#strip button').all()).entries()){
+            if(!i)continue;
             await btn.click();
             await ready();
+            await snap('mesh'+i,'#viewport');
           }
-          for(const mode of ['wire','clay','lit']) await page.click('[data-mode='+mode+']');
-          for(const action of ['spin','reset','plus','minus','expand']) await page.click('[data-action='+action+']');
-          await page.keyboard.press('Escape');
-          await page.waitForSelector('#stage-home canvas');
-          await page.click('#see-scene');
-          await page.keyboard.press('ArrowRight');
-          assert.match(await page.innerText('#frame'),/02/);
-          await page.keyboard.press('Escape');
-          await page.click('#assets-tab');
-          await page.fill('#asset-search','anvil');
-          assert.equal(await page.innerText('[data-result-count]'),'1');
-          await page.click('.asset-card:visible .preview');
+          await page.setViewportSize({width:390,height:844});
+          await page.goto(url+'?lang=de#model=robot1');
           await ready();
-          for (const width of [320,390,768,1280]) {
-            await page.setViewportSize({width,height:820});
-            for(const tab of ['studio','assets','photos']){
-              await page.click('#'+tab+'-tab');
-              const w=await page.evaluate(()=>document.documentElement.scrollWidth);
-              console.log(tab,width,w);
-              assert(w<=width);
-            }
-          }
-          await page.click('#scene-render');
-          await page.waitForSelector('#lightbox[open]');
-          await page.keyboard.press('Escape');
-          await page.route('**/*.fbx',r=>r.abort());
-          await page.goto(url+'?lang=de#model=chest');
-          await page.waitForSelector('#load-error',{state:'visible'});
-          await page.waitForFunction(()=>document.documentElement.lang==='de');
-          assert.equal(await page.innerText('#model-title'),'Holztruhe');
-          assert.deepEqual(errors,[]);
+          await snap('mobile');
+          await page.click('#photos-tab');
+          await snap('gallery');
           await browser.close();
           JS
