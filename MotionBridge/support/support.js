@@ -2,6 +2,7 @@ const field = id => document.getElementById(id);
 const canvas = document.querySelector("canvas");
 const custom = field("custom");
 const feedback = field("feedback");
+const saveQr = field("save-qr");
 let amountForCopy = "";
 
 function updateTransfer() {
@@ -16,7 +17,7 @@ function updateTransfer() {
   custom.setAttribute("aria-invalid", String(!valid));
   field("invalid").hidden = valid;
   field("copy-amount").disabled = !valid;
-  canvas.hidden = !valid;
+  canvas.hidden = saveQr.hidden = !valid;
   feedback.textContent = "";
   field("amount").textContent = valid
     ? new Intl.NumberFormat(document.documentElement.lang, {style: "currency", currency: "EUR"}).format(Number(decimal))
@@ -62,4 +63,21 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     feedback.textContent = window.i18next?.t("motionbridgeSupport." + key, {defaultValue: fallback}) || fallback;
   });
 }
+saveQr.addEventListener("click", () => canvas.toBlob(async blob => {
+  const file = new File([blob], "MotionBridge-GiroCode.png", {type: "image/png"});
+  // The share sheet can save to Photos or open the code in a banking app. Computers download the file.
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({files: [file]})) {
+    try {
+      await navigator.share({files: [file]});
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  const download = document.createElement("a");
+  download.href = URL.createObjectURL(blob);
+  download.download = file.name;
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(download.href), 10000);
+}, "image/png"));
 updateTransfer();
