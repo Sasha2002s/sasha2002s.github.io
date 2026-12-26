@@ -66,10 +66,10 @@
       "cta": "Explore EchoMind"
     },
     "blender": {
-      "kicker": "Creative project · reusable 3D assets",
-      "title": "Free Blender Assets",
-      "text": "Original downloadable BLEND and FBX models created in Blender.",
-      "cta": "Browse free assets"
+      "kicker": "Interactive 3D · Blender",
+      "title": "Blender projects",
+      "text": "Rotate my models, inspect the wireframes and see how the pieces come together in the final renders.",
+      "cta": "Explore in 3D"
     },
     "sashastudy": {
       "kicker": "Independent study app · iOS & macOS",
@@ -231,10 +231,10 @@
   "blender": {
     "head": {
       "title": "Blender Projects — Sasha",
-      "description": "Blender renders and 3D hobby projects by Sasha."
+      "description": "Rotate my models, inspect the wireframes and see how the pieces come together in the final renders."
     },
     "hero": {
-      "title": "My Blender Projects",
+      "title": "Blender projects",
       "subtitle": "Explore my free 3D assets or browse some of my favorite Blender renders.",
       "chips": {
         "blender": "Blender",
@@ -244,8 +244,9 @@
       }
     },
     "tabs": {
-      "assets": "Free Assets",
-      "photos": "Blender Photos"
+      "studio": "3D Viewer",
+      "assets": "Free assets",
+      "photos": "Gallery"
     },
     "assets": {
       "title": "Free Blender Assets",
@@ -260,7 +261,7 @@
       "emptyText": "Try a different name or file type.",
       "chest": {
         "title": "Wooden Chest",
-        "description": "A finished 3D chest model, ready to download for your Blender scenes and projects.",
+        "description": "A curved lid, raised wooden trim and a brass clasp give this low-poly chest its silhouette.",
         "alt": "Rendered wooden chest",
         "free": "Free download"
       },
@@ -303,7 +304,7 @@
     "sections": {
       "gallery": {
         "title": "Gallery",
-        "meta": "Hover effects come from Animations.css"
+        "meta": "Select a render to see the full composition."
       },
       "animations": {
         "title": "Animations",
@@ -312,6 +313,31 @@
     },
     "footer": {
       "thatIsIt": "Thank you for visiting."
+    },
+    "viewer": {
+      "open": "View in 3D",
+      "scene": "See the whole scene",
+      "poster": "Original render",
+      "hint": "Drag to orbit · Scroll or pinch to zoom",
+      "keys": "Use arrow keys to rotate, + and − to zoom, Home to reset.",
+      "mode": "Shading",
+      "lit": "Studio",
+      "clay": "Clay",
+      "wire": "Wireframe",
+      "spin": "Auto-rotate",
+      "reset": "Reset view",
+      "expand": "Expand viewer",
+      "plus": "Zoom in",
+      "minus": "Zoom out",
+      "loading": "Loading 3D model…",
+      "error": "3D unavailable. Showing the render.",
+      "retry": "Retry",
+      "triangles": "triangles",
+      "prev": "Previous",
+      "next": "Next",
+      "close": "Close",
+      "choose": "Choose a model",
+      "source": "Free downloads"
     }
   },
   "footer": {

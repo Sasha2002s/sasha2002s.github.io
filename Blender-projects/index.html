@@ -8,7 +8,7 @@
   <title data-i18n="blender.head.title">Blender Projects — Sasha</title>
   <meta
     name="description"
-    content="Blender renders and 3D hobby projects by Sasha."
+    content="Rotate my models, inspect the wireframes and see how the pieces come together in the final renders."
     data-i18n="blender.head.description"
     data-i18n-attr="content:blender.head.description"
   />
@@ -20,288 +20,20 @@
   <script defer src="https://unpkg.com/i18next-browser-languagedetector@8.0.0/i18nextBrowserLanguageDetector.min.js"></script>
 
   <link rel="stylesheet" href="../style.css" />
-  <link rel="stylesheet" href="../Animations.css" />
+  <link rel="stylesheet" href="studio.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
   <meta name="theme-color" content="#0b1220" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-  <script defer src="../i18n.js?v=20261015-analytics-notice"></script>
-  <script src="../blender.js" defer></script>
+  <script defer src="../i18n.js?v=20261226-studio"></script>
+  <script src="../blender.js?v=20261226-studio" defer></script>
 
-  <style>
-    /* Keep the Blender library self-contained so other pages retain their current layout. */
-    .blender-tabs {
-      display: inline-flex;
-      gap: 8px;
-      margin: 18px 0 0;
-      padding: 6px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: rgba(255,255,255,0.05);
-    }
-
-    .tab-button {
-      padding: 10px 16px;
-      border: 1px solid transparent;
-      border-radius: 11px;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background var(--trans) ease, border-color var(--trans) ease, color var(--trans) ease;
-    }
-
-    .tab-button:hover {
-      color: var(--text);
-      background: rgba(255,255,255,0.07);
-    }
-
-    .tab-button[aria-selected="true"] {
-      color: var(--text);
-      border-color: rgba(94, 234, 212, 0.38);
-      background: linear-gradient(135deg, rgba(94, 234, 212, 0.17), rgba(99, 102, 241, 0.18));
-      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-    }
-
-    .tab-button:focus-visible,
-    .asset-search:focus-visible,
-    .download-button:focus-visible {
-      outline: 2px solid var(--ring);
-      outline-offset: 3px;
-    }
-
-    .tab-panel[hidden] { display: none; }
-
-    .library-panel {
-      margin-top: 16px;
-      padding: clamp(18px, 3vw, 28px);
-    }
-
-    .library-heading {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      align-items: end;
-      margin-bottom: 20px;
-    }
-
-    .library-heading h2 { margin-bottom: 6px; }
-
-    .search-area {
-      width: min(100%, 420px);
-      flex: 0 1 420px;
-    }
-
-    .search-label {
-      display: block;
-      margin-bottom: 7px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .search-wrap { position: relative; }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      pointer-events: none;
-    }
-
-    .asset-search {
-      width: 100%;
-      min-height: 48px;
-      padding: 11px 14px 11px 44px;
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 13px;
-      background: rgba(5, 10, 20, 0.58);
-      color: var(--text);
-      font: inherit;
-    }
-
-    .asset-search::placeholder { color: rgba(255,255,255,0.46); }
-
-    .search-status {
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .asset-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-      gap: 16px;
-    }
-
-    .asset-card {
-      grid-column: auto;
-      width: 100%;
-      max-width: 390px;
-      overflow: hidden;
-      padding: 0;
-      background: rgba(255,255,255,0.075);
-    }
-
-    .asset-placeholder {
-      min-height: 230px;
-      display: grid;
-      place-items: center;
-      align-content: center;
-      gap: 10px;
-      padding: 24px;
-      border-bottom: 1px solid var(--border);
-      background:
-        radial-gradient(circle at 50% 30%, rgba(94, 234, 212, 0.20), transparent 36%),
-        linear-gradient(135deg, rgba(99, 102, 241, 0.20), rgba(8, 15, 27, 0.55));
-      text-align: center;
-    }
-
-    .placeholder-icon {
-      font-size: 68px;
-      filter: drop-shadow(0 14px 16px rgba(0,0,0,0.32));
-    }
-
-    .asset-placeholder span:last-child {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .asset-preview {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0 !important;
-      background: rgba(5, 10, 20, 0.58);
-    }
-
-    .asset-info { padding: 20px; }
-
-    .asset-info h3 {
-      margin: 0 0 8px;
-      font-size: 21px;
-    }
-
-    .asset-description { min-height: 48px; }
-
-    .asset-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 16px 0;
-    }
-
-    .asset-meta span {
-      padding: 5px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05);
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .asset-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .download-button {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      gap: 7px;
-      min-height: 44px;
-      padding: 10px 12px;
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 11px;
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      transition: transform var(--trans) ease, background var(--trans) ease;
-    }
-
-    .download-button:hover {
-      transform: translateY(-1px);
-      background: rgba(255,255,255,0.14);
-    }
-
-    .download-button.primary {
-      border-color: rgba(94, 234, 212, 0.38);
-      background: rgba(94, 234, 212, 0.14);
-    }
-
-    .empty-state {
-      padding: 34px 20px;
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    /* Preserve the original renders as the second Blender view. */
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .gallery img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.10);
-    }
-
-    .gallery .card {
-      padding: 12px;
-    }
-
-    .gallery figure {
-      margin: 0;
-    }
-
-    .gallery figcaption {
-      margin-top: 8px;
-      font-size: 12px;
-      opacity: 0.75;
-    }
-
-    /* Video gallery layout */
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .video-card {
-      padding: 12px;
-    }
-
-    .video-grid video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.10);
-      background: #000;
-    }
-
-    @media (max-width: 680px) {
-      .blender-tabs { display: flex; }
-      .tab-button { flex: 1; padding-inline: 10px; }
-      .library-heading { display: block; }
-      .search-area { width: 100%; margin-top: 18px; }
-      .asset-actions { grid-template-columns: 1fr; }
-    }
-  </style>
   <!-- Count visits on the published portfolio only; the tracker stores nothing in the visitor browser. -->
   <script defer src="../analytics.js" data-endpoint="https://sasha-portfolio-analytics.sasha2002s.workers.dev/collect"></script>
 </head>
@@ -337,48 +69,74 @@
   <main id="main-content">
     <div class="page">
 
-      <!-- Hero -->
-      <section class="hero">
-        <div>
-          <h1 data-i18n="blender.hero.title">My Blender Projects</h1>
-          <p data-i18n="blender.hero.subtitle">
-            3D modeling and rendering is my hobby — here are some of my favorite renders.
-          </p>
-
-          <div class="meta">
-            <span class="chip" data-i18n="blender.hero.chips.blender">Blender</span>
-            <span class="chip" data-i18n="blender.hero.chips.modeling">Modeling</span>
-            <span class="chip" data-i18n="blender.hero.chips.materialsLighting">Materials & Lighting</span>
-            <span class="chip" data-i18n="blender.hero.chips.renders">Renders</span>
-          </div>
+      <div class="page-heading">
+        <h1 data-i18n="blender.hero.title">Blender projects</h1>
+        <div class="blender-tabs" role="tablist" aria-label="Blender">
+          <button type="button" id="studio-tab" role="tab" data-tab-target="studio-panel"
+                  aria-selected="false" aria-controls="studio-panel" data-i18n="blender.tabs.studio">3D Viewer</button>
+          <button type="button" id="assets-tab" role="tab" data-tab-target="assets-panel"
+                  aria-selected="true" aria-controls="assets-panel" data-i18n="blender.tabs.assets">Free assets</button>
+          <button type="button" id="photos-tab" role="tab" data-tab-target="photos-panel"
+                  aria-selected="false" aria-controls="photos-panel" data-i18n="blender.tabs.photos">Gallery</button>
         </div>
-      </section>
-
-      <div class="blender-tabs" role="tablist" aria-label="Blender content">
-        <button
-          class="tab-button"
-          id="assets-tab"
-          type="button"
-          role="tab"
-          aria-selected="true"
-          aria-controls="assets-panel"
-          data-tab-target="assets-panel"
-          data-i18n="blender.tabs.assets"
-        >Free Assets</button>
-        <button
-          class="tab-button"
-          id="photos-tab"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="photos-panel"
-          data-tab-target="photos-panel"
-          data-i18n="blender.tabs.photos"
-        >Blender Photos</button>
       </div>
 
+      <section class="tab-panel" id="studio-panel" role="tabpanel" aria-labelledby="studio-tab" hidden>
+        <div class="showroom">
+          <div class="model-copy">
+            <div class="serial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span id="serial"></span></div>
+            <h2 id="model-title" aria-live="polite"></h2>
+            <p id="model-info"></p>
+            <div class="model-stats" hidden><span id="triangles"></span> <span data-i18n="blender.viewer.triangles">triangles</span></div>
+            <div class="model-links">
+              <small><span data-i18n="blender.viewer.source">Free downloads</span></small>
+              <div id="model-files"></div>
+            </div>
+            <button type="button" id="see-scene"><span data-i18n="blender.viewer.scene">See the whole scene</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
+          </div>
+          <div id="stage-home">
+            <div id="stage" data-state="loading">
+              <div id="viewport">
+                <img id="poster" alt="">
+                <canvas tabindex="0" aria-describedby="hint keyboard"></canvas>
+              </div>
+              <div class="stage-head">
+                <div class="modes" role="group" data-i18n-attr="aria-label:blender.viewer.mode" aria-label="Shading">
+                  <button type="button" data-mode="lit" aria-pressed="true"><span data-i18n="blender.viewer.lit">Studio</span></button>
+                  <button type="button" data-mode="clay" aria-pressed="false"><span data-i18n="blender.viewer.clay">Clay</span></button>
+                  <button type="button" data-mode="wire" aria-pressed="false"><span data-i18n="blender.viewer.wire">Wireframe</span></button>
+                </div>
+                <button type="button" data-action="expand" data-i18n-attr="title:blender.viewer.expand;aria-label:blender.viewer.expand" title="Expand viewer" aria-label="Expand viewer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button><button type="button" data-action="close" data-i18n-attr="title:blender.viewer.close;aria-label:blender.viewer.close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
+              </div>
+              <div class="cycle">
+                <button type="button" data-action="prev" data-i18n-attr="title:blender.viewer.prev;aria-label:blender.viewer.prev" title="Previous" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <button type="button" data-action="next" data-i18n-attr="title:blender.viewer.next;aria-label:blender.viewer.next" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              </div>
+              <div class="stage-foot">
+                <span id="hint"><span data-i18n="blender.viewer.hint">Drag to orbit · Scroll or pinch to zoom</span></span>
+                <span id="keyboard" class="sr-only"><span data-i18n="blender.viewer.keys">Use arrow keys to rotate, + and − to zoom, Home to reset.</span></span>
+                <div class="tools"><button type="button" data-action="spin" data-i18n-attr="title:blender.viewer.spin;aria-label:blender.viewer.spin" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8c3.5.7 6 2.2 6 4 0 2.6-4.5 4.7-10 4.7S2 14.6 2 12c0-2.2 3.4-4.1 8-4.6M7 4l3.5 3.4L7 11"/></svg></button><button type="button" data-action="minus" data-i18n-attr="title:blender.viewer.minus;aria-label:blender.viewer.minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-action="plus" data-i18n-attr="title:blender.viewer.plus;aria-label:blender.viewer.plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" data-action="reset" data-i18n-attr="title:blender.viewer.reset;aria-label:blender.viewer.reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg></button></div>
+              </div>
+              <div class="feedback" role="status">
+                <div id="loading"><span data-i18n="blender.viewer.loading">Loading 3D model…</span></div>
+                <div id="load-error"><span data-i18n="blender.viewer.error">3D unavailable. Showing the render.</span> <button type="button" id="retry"><span data-i18n="blender.viewer.retry">Retry</span></button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="strip" role="group" aria-label="Choose a model" data-i18n-attr="aria-label:blender.viewer.choose"></div>
+      </section>
+
+      <dialog id="expanded" aria-label="3D"></dialog>
+      <dialog id="lightbox" aria-label="Gallery" data-i18n-attr="aria-label:blender.sections.gallery.title">
+        <img id="large-render" alt="">
+        <div class="lightbox-bar">
+          <button type="button" data-action="prev" data-i18n-attr="title:blender.viewer.prev;aria-label:blender.viewer.prev" title="Previous" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="frame" aria-live="polite"></span><button type="button" data-action="next" data-i18n-attr="title:blender.viewer.next;aria-label:blender.viewer.next" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-action="close" data-i18n-attr="title:blender.viewer.close;aria-label:blender.viewer.close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
+        </div>
+      </dialog>
+
       <section
-        class="card wide library-panel tab-panel"
+        class="library-panel tab-panel"
         id="assets-panel"
         role="tabpanel"
         aria-labelledby="assets-tab"
@@ -392,7 +150,7 @@
           <div class="search-area">
             <label class="search-label" for="asset-search" data-i18n="blender.assets.searchLabel">Search assets</label>
             <div class="search-wrap">
-              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></span>
               <input
                 class="asset-search"
                 id="asset-search"
@@ -413,24 +171,27 @@
 
         <div class="asset-grid" id="asset-grid">
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="chest"
             data-search="wooden chest treasure storage box blend fbx truhe kiste holz скриня скринька сундук деревянный"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/wooden-chest.webp"
-              alt="Rendered wooden chest"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.chest.alt"
-              data-i18n-attr="alt:blender.assets.chest.alt"
-            />
+            <a class="preview" href="#model=chest">
+              <img
+                class="asset-preview"
+                src="assets/images/wooden-chest.webp"
+                alt="Rendered wooden chest"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.chest.alt"
+                data-i18n-attr="alt:blender.assets.chest.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.chest.title">Wooden Chest</h3>
               <p class="asset-description" data-i18n="blender.assets.chest.description">
-                A finished 3D chest model, ready to download for your Blender scenes and projects.
+                A curved lid, raised wooden trim and a brass clasp give this low-poly chest its silhouette.
               </p>
 
               <div class="asset-meta" aria-label="Asset details">
@@ -461,19 +222,22 @@
           </article>
 
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="backpack"
             data-search="backpack bag rucksack school travel blend fbx rucksack tasche наплічник рюкзак"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/backpack.webp"
-              alt="Rendered stylized backpack"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.backpack.alt"
-              data-i18n-attr="alt:blender.assets.backpack.alt"
-            />
+            <a class="preview" href="#model=backpack">
+              <img
+                class="asset-preview"
+                src="assets/images/backpack.webp"
+                alt="Rendered stylized backpack"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.backpack.alt"
+                data-i18n-attr="alt:blender.assets.backpack.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.backpack.title">Stylized Backpack</h3>
@@ -501,19 +265,22 @@
           </article>
 
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="anvil"
             data-search="anvil blacksmith forge metal workshop blend fbx amboss ковадло наковальня"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/anvil.webp"
-              alt="Rendered worn metal anvil"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.anvil.alt"
-              data-i18n-attr="alt:blender.assets.anvil.alt"
-            />
+            <a class="preview" href="#model=anvil">
+              <img
+                class="asset-preview"
+                src="assets/images/anvil.webp"
+                alt="Rendered worn metal anvil"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.anvil.alt"
+                data-i18n-attr="alt:blender.assets.anvil.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.anvil.title">Worn Metal Anvil</h3>
@@ -541,19 +308,22 @@
           </article>
 
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="robot1"
             data-search="toy robot robot 1 sci fi rocket launcher blend fbx spielzeug roboter робот іграшковий"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/robot1.webp"
-              alt="Blender render of Toy Robot 1"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.robot1.alt"
-              data-i18n-attr="alt:blender.assets.robot1.alt"
-            />
+            <a class="preview" href="#model=robot1">
+              <img
+                class="asset-preview"
+                src="assets/images/robot1.webp"
+                alt="Blender render of Toy Robot 1"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.robot1.alt"
+                data-i18n-attr="alt:blender.assets.robot1.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.robot1.title">Toy Robot 1</h3>
@@ -581,19 +351,22 @@
           </article>
 
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="tank1"
             data-search="toy tank 1 car vehicle twin rocket launcher blend fbx spielzeug panzer танк іграшковий"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/tank1.webp"
-              alt="Blender render of Toy Tank 1"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.tank1.alt"
-              data-i18n-attr="alt:blender.assets.tank1.alt"
-            />
+            <a class="preview" href="#model=tank1">
+              <img
+                class="asset-preview"
+                src="assets/images/tank1.webp"
+                alt="Blender render of Toy Tank 1"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.tank1.alt"
+                data-i18n-attr="alt:blender.assets.tank1.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.tank1.title">Toy Tank 1</h3>
@@ -621,19 +394,22 @@
           </article>
 
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="tank2"
             data-search="toy tank 2 car vehicle eight wheel multi barrel blend fbx spielzeug panzer танк іграшковий"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/tank2.webp"
-              alt="Blender render of Toy Tank 2"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.tank2.alt"
-              data-i18n-attr="alt:blender.assets.tank2.alt"
-            />
+            <a class="preview" href="#model=tank2">
+              <img
+                class="asset-preview"
+                src="assets/images/tank2.webp"
+                alt="Blender render of Toy Tank 2"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.tank2.alt"
+                data-i18n-attr="alt:blender.assets.tank2.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.tank2.title">Toy Tank 2</h3>
@@ -661,19 +437,22 @@
           </article>
 
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="tank3"
             data-search="toy tank 3 tracked green cannon blend fbx spielzeug panzer kettenfahrzeug танк гусеничный іграшковий"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/tank3.webp"
-              alt="Blender render of Toy Tank 3"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.tank3.alt"
-              data-i18n-attr="alt:blender.assets.tank3.alt"
-            />
+            <a class="preview" href="#model=tank3">
+              <img
+                class="asset-preview"
+                src="assets/images/tank3.webp"
+                alt="Blender render of Toy Tank 3"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.tank3.alt"
+                data-i18n-attr="alt:blender.assets.tank3.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.tank3.title">Toy Tank 3</h3>
@@ -701,19 +480,22 @@
           </article>
 
           <article
-            class="card asset-card"
-            data-asset-card
+            class="asset-card"
+            data-asset-card="tank4"
             data-search="toy tank 4 artillery car vehicle long twin cannon blend fbx spielzeug panzer artillerie танк артиллерия іграшковий"
           >
-            <img
-              class="asset-preview"
-              src="assets/images/tank4.webp"
-              alt="Blender render of Toy Tank 4"
-              loading="lazy"
-              decoding="async"
-              data-i18n="blender.assets.tank4.alt"
-              data-i18n-attr="alt:blender.assets.tank4.alt"
-            />
+            <a class="preview" href="#model=tank4">
+              <img
+                class="asset-preview"
+                src="assets/images/tank4.webp"
+                alt="Blender render of Toy Tank 4"
+                loading="lazy"
+                decoding="async"
+                data-i18n="blender.assets.tank4.alt"
+                data-i18n-attr="alt:blender.assets.tank4.alt"
+              />
+              <span class="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10"/></svg><span data-i18n="blender.viewer.open">View in 3D</span></span>
+            </a>
 
             <div class="asset-info">
               <h3 data-i18n="blender.assets.tank4.title">Toy Tank 4</h3>
@@ -756,92 +538,92 @@
         hidden
       >
       <div class="grid" aria-label="Blender gallery">
-        <article class="card wide">
+        <article class="collection">
           <h2 data-i18n="blender.sections.gallery.title">Gallery</h2>
-          <p class="meta" data-i18n="blender.sections.gallery.meta">Hover effects come from Animations.css</p>
+          <p class="meta" data-i18n="blender.sections.gallery.meta">Select a render to see the full composition.</p>
 
           <div class="gallery">
-            <figure class="card">
-              <img src="../Photoes/webp/7.webp" class="blurryAnimation" alt="Blender render 7" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/gold one2.webp" class="blurryAnimation" alt="Blender render gold" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/new2.webp" class="blurryAnimation" alt="Blender render new" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Donat with cup.webp" class="blurryAnimation" alt="Blender render donut with cup" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/C&D with.webp" class="blurryAnimation" alt="Blender render C and D" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/En.webp" class="blurryAnimation" alt="Blender render En" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/West.webp" class="blurryAnimation" alt="Blender render West" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/AK-47(2).webp" class="blurryAnimation" alt="Blender render AK-47" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Battle 2.webp" class="blurryAnimation" alt="Blender render battle" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/TV 4k.webp" class="blurryAnimation" alt="Blender render TV 4k" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Eve3.webp" class="blurryAnimation" alt="Blender render Eve3" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Numpad2.0.webp" class="blurryAnimation" alt="Blender render numpad" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Sarah.webp" class="blurryAnimation" alt="Blender render Sarah" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Speakers.webp" class="blurryAnimation" alt="Blender render speakers" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/something.webp" class="blurryAnimation" alt="Blender render wallpaper 2" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Another bottle.webp" class="blurryAnimation" alt="Blender render another bottle" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Eva228.webp" class="blurryAnimation" alt="Blender render Eva228" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Pistol 0.3.webp" class="blurryAnimation" alt="Blender render pistol" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Wallpaper.webp" class="blurryAnimation" alt="Blender render wallpaper" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Ice cream 1.webp" class="blurryAnimation" alt="Blender render ice cream" loading="lazy" decoding="async" />
-            </figure>
-            <figure class="card">
-              <img src="../Photoes/webp/Head 3.webp" class="blurryAnimation" alt="Blender render head" loading="lazy" decoding="async" />
-            </figure>
+            <a href="../Photoes/webp/Battle%202.webp" id="scene-render" class="feature-render">
+              <img src="../Photoes/webp/Battle%202.webp" alt="Toy collection" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/new2.webp">
+              <img src="../Photoes/webp/new2.webp" alt="Living room" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/7.webp" class="portrait-render">
+              <img src="../Photoes/webp/7.webp" alt="Chocolate glaze" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/En.webp">
+              <img src="../Photoes/webp/En.webp" alt="Ferrari Enzo" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/C&amp;D%20with.webp">
+              <img src="../Photoes/webp/C&amp;D%20with.webp" alt="Pink frosting" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/gold%20one2.webp" class="portrait-render">
+              <img src="../Photoes/webp/gold%20one2.webp" alt="Gold and sapphire" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/West.webp" class="panorama">
+              <img src="../Photoes/webp/West.webp" alt="BMW M3" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/TV%204k.webp">
+              <img src="../Photoes/webp/TV%204k.webp" alt="Home cinema" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Speakers.webp">
+              <img src="../Photoes/webp/Speakers.webp" alt="Speakers" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/something.webp">
+              <img src="../Photoes/webp/something.webp" alt="Spectrum" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Ice%20cream%201.webp">
+              <img src="../Photoes/webp/Ice%20cream%201.webp" alt="Ice cream" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Another%20bottle.webp">
+              <img src="../Photoes/webp/Another%20bottle.webp" alt="Bottle" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Donat%20with%20cup.webp">
+              <img src="../Photoes/webp/Donat%20with%20cup.webp" alt="Coffee break" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Numpad2.0.webp">
+              <img src="../Photoes/webp/Numpad2.0.webp" alt="Numpad" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Eve3.webp">
+              <img src="../Photoes/webp/Eve3.webp" alt="Eve" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Eva228.webp">
+              <img src="../Photoes/webp/Eva228.webp" alt="Eva" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Sarah.webp">
+              <img src="../Photoes/webp/Sarah.webp" alt="Sarah" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Head%203.webp">
+              <img src="../Photoes/webp/Head%203.webp" alt="Portrait" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Wallpaper.webp">
+              <img src="../Photoes/webp/Wallpaper.webp" alt="Particles" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/AK-47(2).webp">
+              <img src="../Photoes/webp/AK-47(2).webp" alt="AK-47" loading="lazy" decoding="async">
+            </a>
+            <a href="../Photoes/webp/Pistol%200.3.webp">
+              <img src="../Photoes/webp/Pistol%200.3.webp" alt="Pistol" loading="lazy" decoding="async">
+            </a>
           </div>
         </article>
 
-        <article class="card wide">
+        <article class="collection">
           <h2 data-i18n="blender.sections.animations.title">Animations</h2>
           <p class="meta" data-i18n="blender.sections.animations.meta">Rendered animation previews</p>
 
           <div class="video-grid">
             <figure class="video-card">
-              <video src="../Photoes/Eva in the spaceship.mp4" controls preload="metadata"></video>
+              <video poster="../Photoes/webp/Eva228.webp" src="../Photoes/Eva in the spaceship.mp4" controls preload="none" playsinline></video>
             </figure>
 
             <figure class="video-card">
-              <video src="../Photoes/Videos/Eve 3.mp4" controls preload="metadata"></video>
+              <video poster="../Photoes/webp/Eve3.webp" src="../Photoes/Videos/Eve 3.mp4" controls preload="none" playsinline></video>
             </figure>
 
             <figure class="video-card">
-              <video src="../Photoes/Videos/DonatCup.mp4" controls preload="metadata"></video>
+              <video poster="../Photoes/webp/Donat%20with%20cup.webp" src="../Photoes/Videos/DonatCup.mp4" controls preload="none" playsinline></video>
             </figure>
           </div>
         </article>
