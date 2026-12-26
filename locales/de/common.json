@@ -66,10 +66,10 @@
       "cta": "EchoMind entdecken"
     },
     "blender": {
-      "kicker": "Kreativprojekt · Wiederverwendbare 3D-Modelle",
-      "title": "Kostenlose Blender-Assets",
-      "text": "Eigene, herunterladbare BLEND- und FBX-Modelle aus Blender.",
-      "cta": "Kostenlose Assets ansehen"
+      "kicker": "Interaktives 3D · Blender",
+      "title": "Blender-Projekte",
+      "text": "Drehe meine Modelle, sieh dir die Drahtgitter an und entdecke die fertigen Szenen in der Galerie.",
+      "cta": "In 3D ansehen"
     },
     "sashastudy": {
       "kicker": "Eigenständige Lern-App · iOS & macOS",
@@ -231,10 +231,10 @@
   "blender": {
     "head": {
       "title": "Blender Projekte — Sasha",
-      "description": "Blender-Renderings und 3D-Hobbyprojekte von Sasha."
+      "description": "Drehe meine Modelle, sieh dir die Drahtgitter an und entdecke die fertigen Szenen in der Galerie."
     },
     "hero": {
-      "title": "Meine Blender-Projekte",
+      "title": "Blender-Projekte",
       "subtitle": "Entdecke meine kostenlosen 3D-Assets oder stöbere durch einige meiner liebsten Blender-Renderings.",
       "chips": {
         "blender": "Blender",
@@ -244,8 +244,9 @@
       }
     },
     "tabs": {
-      "assets": "Kostenlose Assets",
-      "photos": "Blender-Bilder"
+      "studio": "3D-Ansicht",
+      "assets": "Downloads",
+      "photos": "Galerie"
     },
     "assets": {
       "title": "Kostenlose Blender-Assets",
@@ -260,7 +261,7 @@
       "emptyText": "Versuche einen anderen Namen oder Dateityp.",
       "chest": {
         "title": "Holztruhe",
-        "description": "Ein fertiges 3D-Truhenmodell zum Herunterladen für deine Blender-Szenen und Projekte.",
+        "description": "Ein gewölbter Deckel, aufgesetzte Holzleisten und ein Messingverschluss prägen diese Low-Poly-Truhe.",
         "alt": "Gerenderte Holztruhe",
         "free": "Kostenloser Download"
       },
@@ -303,7 +304,7 @@
     "sections": {
       "gallery": {
         "title": "Galerie",
-        "meta": "Hover-Effekte kommen aus Animations.css"
+        "meta": "Wähle ein Bild für die vollständige Ansicht aus."
       },
       "animations": {
         "title": "Animationen",
@@ -312,6 +313,31 @@
     },
     "footer": {
       "thatIsIt": "Vielen Dank für Ihren Besuch."
+    },
+    "viewer": {
+      "open": "3D-Ansicht",
+      "scene": "Ganze Szene ansehen",
+      "poster": "Originalrendering",
+      "hint": "Ziehen zum Drehen · Scrollen oder mit zwei Fingern zoomen",
+      "keys": "Pfeiltasten zum Drehen, + und − zum Zoomen, Pos1 zum Zurücksetzen.",
+      "mode": "Darstellung",
+      "lit": "Studio",
+      "clay": "Ton",
+      "wire": "Drahtgitter",
+      "spin": "Automatisch drehen",
+      "reset": "Ansicht zurücksetzen",
+      "expand": "Ansicht vergrößern",
+      "plus": "Vergrößern",
+      "minus": "Verkleinern",
+      "loading": "3D-Modell wird geladen…",
+      "error": "3D nicht verfügbar. Das Rendering wird angezeigt.",
+      "retry": "Erneut versuchen",
+      "triangles": "Dreiecke",
+      "prev": "Zurück",
+      "next": "Weiter",
+      "close": "Schließen",
+      "choose": "Modell auswählen",
+      "source": "Kostenlose Downloads"
     }
   },
   "footer": {
